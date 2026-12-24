@@ -7,6 +7,6 @@ client = OpenAI(
 )
 MODEL = os.environ.get("LLM_MODEL", "auto/deepseek-v4.1-flash")
 
-def chat(messages):
-    resp = client.chat.completions.create(model=MODEL, messages=messages)
-    return resp.choices[0].message.content
+def chat(messages, tools=None):
+    resp = client.chat.completions.create(model=MODEL, messages=messages, tools=tools)
+    return resp.choices[0].message
