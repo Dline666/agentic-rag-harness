@@ -2,6 +2,19 @@ import json
 from agentic_rag_harness.model import chat
 from agentic_rag_harness.tools import registry, execute_tool
 
+# msg queue
+steering_queue = []
+followup_queue = []
+
+# out loop 
+def run_outer(messages):
+    while True:
+        reply = run_inner(messages)
+        if not followup_queue:
+            return reply
+        messages.append({"role": "user", "content": followup_queue.pop(0)})
+
+# inner loop 
 def run_inner(messages, max_turns=10):
     specs = [t.spec() for t in registry.values()]
     for turn in range(max_turns):
@@ -14,4 +27,6 @@ def run_inner(messages, max_turns=10):
             result = execute_tool(call.function.name, args)
             print(f"[tool] {call.function.name}({args}) -> {result['content']}")
             messages.append({"role": "tool", "tool_call_id": call.id, "content": result["content"]})
+        while steering_queue:
+            messages.append({"role": "user", "content": steering_queue.pop(0)})
     return "max turns reached"
