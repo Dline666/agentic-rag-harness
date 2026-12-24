@@ -1,0 +1,18 @@
+[project]
+name = "agentic-rag-harness"
+version = "0.1.0"
+description = "Add your description here"
+authors = [
+    { name = "D-line", email = "2787377794@qq.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "openai>=3.76.1",
+]
+
+[project.scripts]
+agentic-rag-harness = "agentic_rag_harness:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
