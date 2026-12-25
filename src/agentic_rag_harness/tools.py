@@ -37,3 +37,12 @@ register(Tool(
     parameters={"type": "object", "properties": {"expression": {"type": "string"}}, "required": ["expression"]},
     execute=_calc,
 ))
+
+from agentic_rag_harness.rag import search
+
+register(Tool(
+    name="retrieve",
+    description="检索知识库，返回带出处的原文片段。回答知识问题前先检索。",
+    parameters={"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]},
+    execute=lambda query: search(query),
+))

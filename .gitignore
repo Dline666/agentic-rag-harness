@@ -11,3 +11,6 @@ wheels/
 
 # log
 traces/
+
+# data
+kb.db/
