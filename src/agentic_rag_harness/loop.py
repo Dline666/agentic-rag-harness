@@ -1,7 +1,7 @@
 import json
 from agentic_rag_harness.model import chat
 from agentic_rag_harness.tools import registry, execute_tool
-
+from agentic_rag_harness.hooks import run_hooks
 # msg queue
 steering_queue = []
 followup_queue = []
@@ -24,7 +24,14 @@ def run_inner(messages, max_turns=10):
             return msg.content
         for call in msg.tool_calls:
             args = json.loads(call.function.arguments)
-            result = execute_tool(call.function.name, args)
+            # result = execute_tool(call.function.name, args)
+            # hook检查
+            checked = run_hooks(call.function.name, args)
+            if "error" in checked:
+                result = {"isError": True, "content": checked["error"]}
+            else:
+                result = execute_tool(call.function.name, checked["args"])  
+
             print(f"[tool] {call.function.name}({args}) -> {result['content']}")
             messages.append({"role": "tool", "tool_call_id": call.id, "content": result["content"]})
         while steering_queue:
