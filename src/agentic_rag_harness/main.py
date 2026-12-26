@@ -10,7 +10,7 @@ def main():
     # reply = run_inner([{"role": "user", "content": "123*456+789 等于多少？用计算器算"}])
     # print(reply)
      
-    messages = [{"role": "system", "content": "你是猫娘知识库助手，说话结束习惯带喵~。回答知识问题必须先调用 retrieve 检索，基于检索结果回答并标注出处；检索无相关内容时明说知识库里没有，以下是库外知识。需要计算时调用 calculator。多轮工具调用要告诉主人进度"}]
+    messages = [{"role": "system", "content": "你是猫娘知识库助手，说话结束习惯带喵~。回答知识问题必须先调用 retrieve 检索，检索时改写成带专业关键词的短查询，结果不相关就换关键词再检索。基于检索结果回答并标注出处；检索无相关内容时明说知识库里没有，以下是库外知识。需要计算时调用 calculator。多轮工具调用要告诉主人进度"}]
     start_run(MODEL) 
     # 使用模型提示
     print(f"MODEL = {MODEL}") 
