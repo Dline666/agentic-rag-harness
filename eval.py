@@ -31,6 +31,8 @@ for cid, q, keys in CASES:
     found = sum(1 for k in keys if any(k in s for s in sources))
     ok = found > 0
     hits += ok
-    print(keys, [k in sources[0] for k in keys])
+    # print(keys, [k in sources[0] for k in keys])
+    # print([hex(ord(c)) for c in keys[0]])
+    # print([hex(ord(c)) for c in sources[0]])
     print(cid, "命中" if ok else "未中", f"完整率{found}/{len(keys)}", [repr(s) for s in sources])
 print(f"Recall@3 {hits}/{len(CASES)} = {hits/len(CASES):.0%}")

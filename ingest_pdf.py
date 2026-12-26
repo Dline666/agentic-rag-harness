@@ -1,13 +1,13 @@
 import pymupdf
-
+import unicodedata
 doc = pymupdf.open("data/计算机基础篇.pdf")
 topic, title, buf, chunks = "", "", [], []
 in_title = False
 
 def flush():
-    text = "".join(buf).strip()
+    text = unicodedata.normalize("NFKC", "".join(buf)).strip()
     if title and len(text) > 50:
-        chunks.append((title, topic, text))
+        chunks.append((unicodedata.normalize("NFKC", title), unicodedata.normalize("NFKC", topic), text))
 
 for page in doc:
     for b in page.get_text("dict")["blocks"]:
