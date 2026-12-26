@@ -42,11 +42,12 @@ def ingest(ids, docs, metas=None, collection="kb2"):
     _col.upsert(ids=ids, documents=docs, metadatas=metas or [{}]*len(ids))
     _col.refresh_index()
 
-def search(query, k=3, collection="bagu"):
+def search(query, k=3, collection="bagu", max_dist=0.45):
     col = _collection(collection)
     r = col.query(query_texts=[query], n_results=k)
     out = []
-    for doc, meta in zip(r["documents"][0], r["metadatas"][0]):
-        src = meta.get("source", "未知出处")
-        out.append(f"[{src}] {doc}")
+    for doc, meta, dist in zip(r["documents"][0], r["metadatas"][0], r["distances"][0]):
+        if dist > max_dist:
+            continue
+        out.append(f"[{meta.get('source', '未知出处')}] {doc}")
     return "\n".join(out) or "知识库无相关内容"

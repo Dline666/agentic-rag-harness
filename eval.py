@@ -21,6 +21,9 @@ CASES = [
     ("N4", "HTTPS 里对称加密和非对称加密分别用在哪，为什么要混着用？", ["HTTPS", "加密"]),
     ("N5", "浏览器第二次打开同一页面快很多，缓存是怎么判断能不能用的？", ["缓存"]),
     ("N6", "从输入 URL 到页面显示，中间发生了什么？", ["URL", "DNS"]),
+    ("X1", "Kafka 的 ISR 机制是什么？", []),
+    ("X2", "Go 的 GMP 调度模型讲一下", []),
+    ("X3", "C++ 虚函数表是怎么实现的？", []),
 ]
 
 col = _collection("bagu")
@@ -34,5 +37,5 @@ for cid, q, keys in CASES:
     # print(keys, [k in sources[0] for k in keys])
     # print([hex(ord(c)) for c in keys[0]])
     # print([hex(ord(c)) for c in sources[0]])
-    print(cid, "命中" if ok else "未中", f"完整率{found}/{len(keys)}", [repr(s) for s in sources])
+    print(cid, "命中" if ok else "未中", f"完整率{found}/{len(keys)}", [repr(s) for s in sources], r["distances"][0])
 print(f"Recall@3 {hits}/{len(CASES)} = {hits/len(CASES):.0%}")
