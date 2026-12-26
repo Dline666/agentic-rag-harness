@@ -35,12 +35,16 @@ class _Embed:
 _embed = _Embed()
 _col = _client.get_or_create_collection("kb2", embedding_function=_embed)
 
-def ingest(ids, docs, metas=None):
+def _collection(name):
+    return _client.get_or_create_collection(name, embedding_function=_embed)
+def ingest(ids, docs, metas=None, collection="kb2"):
+    _col = _collection(collection)
     _col.upsert(ids=ids, documents=docs, metadatas=metas or [{}]*len(ids))
     _col.refresh_index()
 
-def search(query, k=3):
-    r = _col.query(query_texts=[query], n_results=k)
+def search(query, k=3, collection="bagu"):
+    col = _collection(collection)
+    r = col.query(query_texts=[query], n_results=k)
     out = []
     for doc, meta in zip(r["documents"][0], r["metadatas"][0]):
         src = meta.get("source", "未知出处")
