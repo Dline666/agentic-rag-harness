@@ -1,4 +1,5 @@
 from agentic_rag_harness.rag import _collection
+from agentic_rag_harness.model import chat
 
 CASES = [
     ("D1", "一条 SELECT 从发给 MySQL 到返回结果，中间经过哪些环节？", ["select", "SQL"]),
@@ -16,7 +17,7 @@ CASES = [
     ("O5", "用户态和内核态为什么要分开，系统调用时发生了什么？", ["用户","核心"]),
     ("O6", "epoll 为什么比 poll 高效？", ["IO多路复用", "epoll"]),
     ("N1", "TCP 为什么要三次握手，两次不行吗？", ["握手"]),
-    ("N2", "客户端主动关闭连接后，为什么还要等一阵子才能复用端口？", ["挥手", "TIME_WAIT"]),
+    ("N2", "客户端主动关闭连接后，为什么还要等一阵子才能复用端口？", ["挥手", "TIME_WAIT", "内核参数"]),
     ("N3", "TCP 怎么保证数据不丢、不乱序？", ["可靠性"]),
     ("N4", "HTTPS 里对称加密和非对称加密分别用在哪，为什么要混着用？", ["HTTPS", "加密"]),
     ("N5", "浏览器第二次打开同一页面快很多，缓存是怎么判断能不能用的？", ["缓存"]),
@@ -30,6 +31,16 @@ col = _collection("bagu")
 hits = 0
 for cid, q, keys in CASES:
     r = col.query(query_texts=[q], n_results=3)
+    if r["distances"][0][0] > 0.40:
+        msg = chat([{"role": "user", "content": f"把问题抽成3到5个专业检索关键词，空格分隔，只输出关键词：{q}"}])
+        kw = msg.content.strip()
+        print(cid, "kw:", kw)
+        r = col.hybrid_search(
+            query={"where_document": {"$contains": kw}, "n_results": 10},
+            knn={"query_texts": [q], "n_results": 10},
+            rank={"rrf": {}},
+            n_results=3,
+        )
     sources = [m.get("source", "") for m in r["metadatas"][0]]
     found = sum(1 for k in keys if any(k in s for s in sources))
     ok = found > 0

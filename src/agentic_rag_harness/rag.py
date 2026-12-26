@@ -45,6 +45,22 @@ def ingest(ids, docs, metas=None, collection="kb2"):
 def search(query, k=3, collection="bagu", max_dist=0.45):
     col = _collection(collection)
     r = col.query(query_texts=[query], n_results=k)
+    if r["distances"][0] and r["distances"][0][0] > 0.40:
+        r = col.hybrid_search(
+        query={"where_document": {"$contains": query}, "n_results": 10},
+        knn={"query_texts": [query], "n_results": 10},
+        rank={"rrf": {}},
+        n_results=k,
+        )
+        lines = [f"[{m.get('source','未知出处')}] {d}" for d, m in zip(r["documents"][0], r["metadatas"][0])]
+        seen = set()
+        uniq = []
+        for line in lines:
+            src = line.split("]")[0]
+            if src not in seen:
+                seen.add(src)
+                uniq.append(line)
+        return "\n\n".join(uniq) or "知识库无相关内容"
     out = []
     for doc, meta, dist in zip(r["documents"][0], r["metadatas"][0], r["distances"][0]):
         if dist > max_dist:

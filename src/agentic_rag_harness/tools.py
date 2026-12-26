@@ -42,7 +42,7 @@ from agentic_rag_harness.rag import search
 
 register(Tool(
     name="retrieve",
-    description="检索知识库，返回带出处的原文片段。回答知识问题前先检索。",
+    description="检索知识库，返回带出处的原文片段。query 传3到5个专业关键词空格分隔，不要传完整问句。回答知识问题前先检索。",
     parameters={"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]},
     execute=lambda query: search(query),
 ))
