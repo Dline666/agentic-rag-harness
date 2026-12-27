@@ -9,6 +9,24 @@ client = OpenAI(
 )
 MODEL = os.environ.get("LLM_MODEL", "auto/deepseek-v4.1-flash")
 
+from openai.types.chat import ChatCompletionMessage, ChatCompletionMessageToolCall
+from openai.types.chat.chat_completion_message_tool_call import Function
+
 def chat(messages, tools=None):
-    resp = client.chat.completions.create(model=MODEL, messages=messages, tools=tools)
-    return resp.choices[0].message
+    stream = client.chat.completions.create(model=MODEL, messages=messages, tools=tools, stream=True)
+    content, calls = "", {}
+    for chunk in stream:
+        delta = chunk.choices[0].delta
+        if delta.content:
+            print(delta.content, end="", flush=True)
+            content += delta.content
+        for tc in delta.tool_calls or []:
+            c = calls.setdefault(tc.index, {"id": "", "name": "", "args": ""})
+            if tc.id: c["id"] = tc.id
+            if tc.function and tc.function.name: c["name"] += tc.function.name
+            if tc.function and tc.function.arguments: c["args"] += tc.function.arguments
+    if content:
+        print()
+    tool_calls = [ChatCompletionMessageToolCall(id=c["id"], type="function",
+        function=Function(name=c["name"], arguments=c["args"])) for c in calls.values()] or None
+    return ChatCompletionMessage(role="assistant", content=content or None, tool_calls=tool_calls)

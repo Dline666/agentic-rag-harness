@@ -15,13 +15,16 @@ def main():
     # 使用模型提示
     print(f"MODEL = {MODEL}") 
     while True:
-        q = input("Mikey> ")
+        print("Mikey> ")
+        q = input()
         if q.strip() in ("exit", "quit"):
             break
         q = q.encode('utf-8', 'ignore').decode('utf-8')
         messages.append({"role": "user", "content": q})
         # print(f"{MODEL} > {run_outer(messages)}")
-        print (f"喵喵喵> {run_outer(messages)}")
+        # print (f"喵喵喵> {run_outer(messages)}")
+        print ("喵喵喵> ")
+        run_outer(messages)
     log("run_end")
 if __name__ == "__main__":
     main()
