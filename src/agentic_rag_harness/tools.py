@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 from typing import Callable
+from agentic_rag_harness.rag import search
+import ast, operator
 
 @dataclass
 class Tool:
@@ -28,17 +30,29 @@ def execute_tool(name, args):
     except Exception as e:
         return {"isError": True, "content": f"tool {name} failed: {e}"}
 
+# calculate with AST
+OPS = {ast.Add: operator.add, ast.Sub: operator.sub,
+       ast.Mult: operator.mul, ast.Div: operator.truediv,
+       ast.Mod: operator.mod, ast.Pow: operator.pow,
+       ast.USub: operator.neg, ast.UAdd: operator.pos}
+def _eval(node):
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+        return node.value
+    if isinstance(node, ast.BinOp) and type(node.op) in OPS:
+        return OPS[type(node.op)](_eval(node.left), _eval(node.right))
+    if isinstance(node, ast.UnaryOp) and type(node.op) in OPS:
+        return OPS[type(node.op)](_eval(node.operand))
+    raise ValueError(f"不允许的表达式: {ast.dump(node)}")
 def _calc(expression):
-    return eval(expression, {"__builtins__": {}}, {})
+    return _eval(ast.parse(expression, mode="eval").body)
 
+# tools register
 register(Tool(
     name="calculator",
     description="Evaluate a math expression, e.g. 3*7+1",
     parameters={"type": "object", "properties": {"expression": {"type": "string"}}, "required": ["expression"]},
     execute=_calc,
 ))
-
-from agentic_rag_harness.rag import search
 
 register(Tool(
     name="retrieve",
