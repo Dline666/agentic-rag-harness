@@ -60,3 +60,10 @@ register(Tool(
     parameters={"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]},
     execute=lambda query: search(query),
 ))
+
+register(Tool(
+    name="quiz",
+    description="出题工具。topic 传主题关键词，返回知识库原文片段。拿到后基于原文出一道题，只出题不给答案，等用户回答后再对照原文判分并给出处。",
+    parameters={"type": "object", "properties": {"topic": {"type": "string"}}, "required": ["topic"]},
+    execute=lambda topic: search(topic)[:1500],
+))
