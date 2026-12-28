@@ -18,6 +18,7 @@ def chat(messages, tools=None):
     stream = client.chat.completions.create(model=MODEL, messages=messages, tools=tools, stream=True)
     content, calls = "", {}
     for chunk in stream:
+        if not chunk.choices: continue
         delta = chunk.choices[0].delta
         if delta.content:
             print(delta.content, end="", flush=True)
