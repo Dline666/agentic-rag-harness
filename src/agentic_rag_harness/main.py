@@ -18,10 +18,12 @@ def main():
         path = DIR / f"{int(time.time())}.json"
     messages += history
     print(f"已恢复 {len(history)} 条历史")
+    names = {"user": "Mikey", "assistant": "喵喵喵", "tool": "tool"}
     for m in history:
         if m.get("content"):
-            print(m["role"], ">", m["content"][:200])
-    
+            print(names.get(m["role"], m["role"]), ">", m["content"])
+        for t in m.get("tool_calls") or []:
+            print("[tool]", t["function"]["name"], t["function"]["arguments"])
 
     start_run(MODEL) 
     # 使用模型提示
