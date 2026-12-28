@@ -5,6 +5,15 @@ from agentic_rag_harness.trace import start_run, log
 from agentic_rag_harness.session import save, load_latest,DIR
 import time
 
+
+def show_history(history):
+    names = {"user": "Mikey", "assistant": "喵喵喵", "tool": "tool"}
+    for m in history:
+        if m.get("content"):
+            print(names.get(m["role"], m["role"]), ">", m["content"])
+        for t in m.get("tool_calls") or []:
+            print("[tool]", t["function"]["name"], t["function"]["arguments"])
+
 def main():
     # reply = chat([{"role": "user", "content": "你好，用一句话介绍你自己"}])
     # print(reply.content)
@@ -18,13 +27,7 @@ def main():
         path = DIR / f"{int(time.time())}.json"
     messages += history
     print(f"已恢复 {len(history)} 条历史")
-    names = {"user": "Mikey", "assistant": "喵喵喵", "tool": "tool"}
-    for m in history:
-        if m.get("content"):
-            print(names.get(m["role"], m["role"]), ">", m["content"])
-        for t in m.get("tool_calls") or []:
-            print("[tool]", t["function"]["name"], t["function"]["arguments"])
-
+    show_history(history)
     start_run(MODEL) 
     # 使用模型提示
     print(f"MODEL = {MODEL}") 
@@ -33,6 +36,24 @@ def main():
         q = input()
         if q.strip() in ("exit", "quit"):
             break
+        # 斜杆操作
+        if q.strip() == "/new":
+            messages = messages[:1]
+            path = DIR / f"{int(time.time())}.json"
+            print("新会话")
+            continue
+        if q.strip() == "/resume":
+            files = sorted(DIR.glob("*.json"))
+            for i, f in enumerate(files):
+                print(i, f.name)
+            n = int(input("选编号: "))
+            path = files[n]
+            import json
+            messages = messages[:1] + json.loads(path.read_text(encoding="utf-8"))
+            print("已切换")
+            show_history(messages[1:])
+            continue
+
         q = q.encode('utf-8', 'ignore').decode('utf-8')
         messages.append({"role": "user", "content": q})
         # print(f"{MODEL} > {run_outer(messages)}")

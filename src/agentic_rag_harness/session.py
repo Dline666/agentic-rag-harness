@@ -1,7 +1,7 @@
 import json, os, time
 from pathlib import Path
 
-DIR = Path("sessions")
+DIR = Path(__file__).resolve().parents[2] / "sessions"
 
 def _dump(messages):
     out = []
