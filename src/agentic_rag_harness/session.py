@@ -18,17 +18,21 @@ def _dump(messages):
             out.append(d)
     return out
 
-def save(path, messages):
-    DIR.mkdir(exist_ok=True)
-    tmp = str(path) + ".tmp"
-    Path(tmp).write_text(json.dumps(_dump(messages), ensure_ascii=False), encoding="utf-8")
-    os.replace(tmp, path)
+def append(path, messages):
+    with open(path, "a", encoding="utf-8") as f:
+        for m in _dump(messages):
+            f.write(json.dumps(m, ensure_ascii=False) + "\n")
+
+def load(path):
+    lines = path.read_text(encoding="utf-8").splitlines()
+    header = json.loads(lines[0])
+    return header, [json.loads(x) for x in lines[1:] if x.strip()]
 
 def load_latest():
-    files = sorted(DIR.glob("*.json")) if DIR.exists() else []
+    files = sorted(DIR.glob("*.jsonl")) if DIR.exists() else []
     if not files:
         return None, []
     try:
-        return files[-1], json.loads(files[-1].read_text(encoding="utf-8"))
+        return files[-1], load(files[-1])[1]
     except Exception:
         return None, []
