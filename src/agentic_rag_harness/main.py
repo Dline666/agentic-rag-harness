@@ -24,7 +24,11 @@ def main():
         # print(f"{MODEL} > {run_outer(messages)}")
         # print (f"喵喵喵> {run_outer(messages)}")
         print ("喵喵喵> ")
-        run_outer(messages)
+        try:
+            run_outer(messages)
+        except Exception as e:
+            messages.pop()
+            print(f"[连接超时] {str(e)[:200]}")
     log("run_end")
 if __name__ == "__main__":
     main()

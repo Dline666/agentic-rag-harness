@@ -6,6 +6,8 @@ load_dotenv()
 client = OpenAI(
     base_url=os.environ.get("LLM_BASE_URL", "http://127.0.0.1:3425/v1"),
     api_key=os.environ.get("LLM_API_KEY", "magpie"),
+    timeout=60,
+    max_retries=2
 )
 MODEL = os.environ.get("LLM_MODEL", "auto/deepseek-v4.1-flash")
 
