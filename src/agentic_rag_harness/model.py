@@ -2,6 +2,9 @@ import os
 from openai import OpenAI
 from dotenv import load_dotenv
 
+# usage
+last_usage = None
+
 load_dotenv()
 client = OpenAI(
     base_url=os.environ.get("LLM_BASE_URL", "http://127.0.0.1:3425/v1"),
@@ -15,10 +18,13 @@ from openai.types.chat import ChatCompletionMessage, ChatCompletionMessageToolCa
 from openai.types.chat.chat_completion_message_tool_call import Function
 
 def chat(messages, tools=None):
+    global last_usage 
     stream = client.chat.completions.create(model=MODEL, messages=messages, tools=tools, stream=True)
     content, calls = "", {}
     for chunk in stream:
-        if not chunk.choices: continue
+        if not chunk.choices:
+            last_usage = chunk.usage
+            continue
         delta = chunk.choices[0].delta
         if delta.content:
             print(delta.content, end="", flush=True)

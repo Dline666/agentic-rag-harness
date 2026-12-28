@@ -4,7 +4,7 @@ from agentic_rag_harness.model import chat
 from agentic_rag_harness.tools import registry, execute_tool
 from agentic_rag_harness.hooks import run_hooks
 from agentic_rag_harness.trace import log
-
+from . import model
 # msg queue
 steering_queue = []
 followup_queue = []
@@ -24,8 +24,9 @@ def run_inner(messages, max_turns=10):
         # tools begin
         t0 = time.time()
         msg = chat(messages, tools=specs)
-        log("model_call", ms = int((time.time() - t0) * 1000))
-        
+        u = model.last_usage
+        log("model_call", ms=int((time.time()-t0)*1000), prompt=u.prompt_tokens if u else None, completion=u.completion_tokens if u else None)
+        if u: print(f"\n[本轮 输入 {u.prompt_tokens:,} · 输出 {u.completion_tokens:,} · 合计 {u.prompt_tokens+u.completion_tokens:,} tokens]")
 
         messages.append(msg)
         if not msg.tool_calls:
