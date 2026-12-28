@@ -1,2 +1,7 @@
 def main() -> None:
-    print("Hello from agentic-rag-harness!")
+    from .main import main as repl_main
+    repl_main()
+
+def tui() -> None:
+    from .tui import run_tui
+    run_tui()
