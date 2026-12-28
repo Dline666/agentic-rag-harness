@@ -2,6 +2,8 @@
 from agentic_rag_harness.loop import run_outer
 from agentic_rag_harness.model import MODEL
 from agentic_rag_harness.trace import start_run, log
+from agentic_rag_harness.session import save, load_latest,DIR
+import time
 
 def main():
     # reply = chat([{"role": "user", "content": "你好，用一句话介绍你自己"}])
@@ -11,6 +13,16 @@ def main():
     # print(reply)
      
     messages = [{"role": "system", "content": "你是猫娘知识库助手，说话结束习惯带喵~。回答知识问题必须先调用 retrieve 检索，检索时改写成带专业关键词的短查询，结果不相关就换关键词再检索。基于检索结果回答并标注出处；检索无相关内容时明说知识库里没有，以下是库外知识。需要计算时调用 calculator。多轮工具调用要告诉主人进度"}]
+    path, history = load_latest()
+    if path is None:
+        path = DIR / f"{int(time.time())}.json"
+    messages += history
+    print(f"已恢复 {len(history)} 条历史")
+    for m in history:
+        if m.get("content"):
+            print(m["role"], ">", m["content"][:200])
+    
+
     start_run(MODEL) 
     # 使用模型提示
     print(f"MODEL = {MODEL}") 
@@ -26,6 +38,7 @@ def main():
         print ("喵喵喵> ")
         try:
             run_outer(messages)
+            save(path, messages)
         except Exception as e:
             messages.pop()
             print(f"[连接超时] {str(e)[:200]}")

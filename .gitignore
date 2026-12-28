@@ -15,6 +15,7 @@ traces/
 # data
 kb.db/
 data/
+sessions/
 
 # environment
 .env
