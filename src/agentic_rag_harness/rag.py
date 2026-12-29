@@ -63,6 +63,31 @@ def topics(collection="bagu"):
     r = _collection(collection).get(limit=1000)
     return sorted({m.get("topic", "") for m in r["metadatas"] if m.get("topic")})
 
+def record_eval(strategy, hits, total, missed):
+    import time
+    col = _collection("eval_results")
+    run_id = f"run-{int(time.time())}"
+    col.upsert(
+        ids=[run_id],
+        documents=[strategy],
+        metadatas=[{"hits": hits, "total": total, "recall": hits / total, "missed": ",".join(missed)}],
+    )
+    col.refresh_index()
+    return run_id
+
+def _log_retrieval(query, route, top1, topic, returned):
+    import time
+    try:
+        col = _collection("retrieval_logs")
+        col.upsert(
+            ids=[f"log-{int(time.time()*1000)}"],
+            documents=[query],
+            metadatas=[{"route": route, "top1_distance": top1, "topic": topic or "", "returned": returned}],
+        )
+        col.refresh_index()
+    except Exception:
+        pass
+
 def search(query, k=3, collection="bagu", max_dist=0.45, topic=None):
     col = _collection(collection)
     where = {"topic": topic} if topic else None
@@ -81,12 +106,14 @@ def search(query, k=3, collection="bagu", max_dist=0.45, topic=None):
             if title not in seen:
                 seen.add(title)
                 uniq.append(line)
+        _log_retrieval(query, "hybrid", r["distances"][0][0] if r["distances"][0] else -1, topic, len(uniq))
         return "\n\n".join(uniq) or "知识库无相关内容"
     out = []
     for doc, meta, dist in zip(r["documents"][0], r["metadatas"][0], r["distances"][0]):
         if dist > max_dist:
             continue
         out.append(f"[{meta.get('topic', '')}·{meta.get('title', '未知出处')}] {doc}")
+    _log_retrieval(query, "vector", r["distances"][0][0] if r["distances"][0] else -1, topic, len(out))
     return "\n".join(out) or "知识库无相关内容"
 
 def set_silent(silent: bool):

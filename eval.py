@@ -1,4 +1,4 @@
-from agentic_rag_harness.rag import _collection
+from agentic_rag_harness.rag import _collection, record_eval
 from agentic_rag_harness.model import chat
 
 CASES = [
@@ -29,6 +29,7 @@ CASES = [
 
 col = _collection("bagu")
 hits = 0
+missed = []
 for cid, q, keys in CASES:
     r = col.query(query_texts=[q], n_results=3)
     if r["distances"][0][0] > 0.40:
@@ -45,8 +46,11 @@ for cid, q, keys in CASES:
     found = sum(1 for k in keys if any(k in s for s in sources))
     ok = found > 0
     hits += ok
+    if not ok:
+        missed.append(cid)
     # print(keys, [k in sources[0] for k in keys])
     # print([hex(ord(c)) for c in keys[0]])
     # print([hex(ord(c)) for c in sources[0]])
     print(cid, "命中" if ok else "未中", f"完整率{found}/{len(keys)}", [repr(s) for s in sources], r["distances"][0])
 print(f"Recall@3 {hits}/{len(CASES)} = {hits/len(CASES):.0%}")
+print("已记录", record_eval("hybrid-fallback", hits, len(CASES), missed))
