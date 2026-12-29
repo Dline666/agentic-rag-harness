@@ -1,5 +1,6 @@
 import pymupdf
 import unicodedata
+from agentic_rag_harness.rag import ingest, register_document
 doc = pymupdf.open("data/计算机基础篇.pdf")
 topic, title, buf, chunks = "", "", [], []
 in_title = False
@@ -31,7 +32,6 @@ for page in doc:
                     buf.append(t)
 flush()
 print("chunk 数", len(chunks))
-from agentic_rag_harness.rag import ingest
 ids, docs, metas = [], [], []
 for i, (title, topic, text) in enumerate(chunks):
     parts = [text[j:j+1200] for j in range(0, len(text), 1100)] or [text]
@@ -47,3 +47,5 @@ for i, (title, topic, text) in enumerate(chunks):
         })
 ingest(ids, docs, metas, collection="bagu")
 print("入库", len(ids), "块")
+
+register_document("bagu-pdf", "计算机基础篇.pdf", "pdf", len(ids))

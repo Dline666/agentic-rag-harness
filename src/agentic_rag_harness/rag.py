@@ -49,6 +49,16 @@ def ingest(ids, docs, metas=None, collection="kb2"):
     _col.upsert(ids=ids, documents=docs, metadatas=metas or [{}]*len(ids))
     _col.refresh_index()
 
+def register_document(doc_id, name, kind, chunk_count):
+    import time
+    col = _collection("documents")
+    col.upsert(
+        ids=[doc_id],
+        documents=[name],
+        metadatas=[{"kind": kind, "chunk_count": chunk_count, "imported_at": int(time.time())}],
+    )
+    col.refresh_index()
+
 def topics(collection="bagu"):
     r = _collection(collection).get(limit=1000)
     return sorted({m.get("topic", "") for m in r["metadatas"] if m.get("topic")})
@@ -86,3 +96,5 @@ def set_silent(silent: bool):
 def set_loading_callback(callback):
     global _loading_callback
     _loading_callback = callback
+
+
