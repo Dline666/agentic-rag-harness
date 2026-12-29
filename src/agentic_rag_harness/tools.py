@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from typing import Callable
-from agentic_rag_harness.rag import search
+from agentic_rag_harness.rag import search, topics
 import ast, operator
 
 @dataclass
@@ -56,9 +56,9 @@ register(Tool(
 
 register(Tool(
     name="retrieve",
-    description="检索知识库，返回带出处的原文片段。query 传3到5个专业关键词空格分隔，不要传完整问句。回答知识问题前先检索。",
-    parameters={"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]},
-    execute=lambda query: search(query),
+    description=f"检索知识库，返回带出处的原文片段。query 传3到5个专业关键词空格分隔，不要传完整问句。回答知识问题前先检索。可选参数 topic 限定专题，取值：{'、'.join(topics())}。不确定时不传。",
+    parameters={"type": "object", "properties": {"query": {"type": "string"}, "topic": {"type": "string"}}, "required": ["query"]},
+    execute=lambda query, topic=None: search(query, topic=topic),
 ))
 
 register(Tool(

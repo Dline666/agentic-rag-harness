@@ -49,30 +49,34 @@ def ingest(ids, docs, metas=None, collection="kb2"):
     _col.upsert(ids=ids, documents=docs, metadatas=metas or [{}]*len(ids))
     _col.refresh_index()
 
-def search(query, k=3, collection="bagu", max_dist=0.45):
+def topics(collection="bagu"):
+    r = _collection(collection).get(limit=1000)
+    return sorted({m.get("topic", "") for m in r["metadatas"] if m.get("topic")})
+
+def search(query, k=3, collection="bagu", max_dist=0.45, topic=None):
     col = _collection(collection)
-    r = col.query(query_texts=[query], n_results=k)
+    where = {"topic": topic} if topic else None
+    r = col.query(query_texts=[query], n_results=k, where=where)
     if r["distances"][0] and r["distances"][0][0] > 0.40:
         r = col.hybrid_search(
-            query={"where_document": {"$contains": query}, "n_results": 10},
-            knn={"query_texts": [query], "n_results": 10},
+            query={"where_document": {"$contains": query}, "where": where, "n_results": 10},
+            knn={"query_texts": [query], "where": where, "n_results": 10},
             rank={"rrf": {}},
             n_results=k,
         )
-        lines = [f"[{m.get('source','未知出处')}] {d}" for d, m in zip(r["documents"][0], r["metadatas"][0])]
+        lines = [(m.get('title', '未知出处'), f"[{m.get('topic', '')}·{m.get('title', '未知出处')}] {d}") for d, m in zip(r["documents"][0], r["metadatas"][0])]
         seen = set()
         uniq = []
-        for line in lines:
-            src = line.split("]")[0]
-            if src not in seen:
-                seen.add(src)
+        for title, line in lines:
+            if title not in seen:
+                seen.add(title)
                 uniq.append(line)
         return "\n\n".join(uniq) or "知识库无相关内容"
     out = []
     for doc, meta, dist in zip(r["documents"][0], r["metadatas"][0], r["distances"][0]):
         if dist > max_dist:
             continue
-        out.append(f"[{meta.get('source', '未知出处')}] {doc}")
+        out.append(f"[{meta.get('topic', '')}·{meta.get('title', '未知出处')}] {doc}")
     return "\n".join(out) or "知识库无相关内容"
 
 def set_silent(silent: bool):

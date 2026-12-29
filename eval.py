@@ -41,7 +41,7 @@ for cid, q, keys in CASES:
             rank={"rrf": {}},
             n_results=3,
         )
-    sources = [m.get("source", "") for m in r["metadatas"][0]]
+    sources = [f"{m.get('topic', '')}·{m.get('title', '')}" for m in r["metadatas"][0]]
     found = sum(1 for k in keys if any(k in s for s in sources))
     ok = found > 0
     hits += ok

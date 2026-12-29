@@ -7,7 +7,7 @@ in_title = False
 def flush():
     text = unicodedata.normalize("NFKC", "".join(buf)).strip()
     if title and len(text) > 50:
-        chunks.append((unicodedata.normalize("NFKC", title), unicodedata.normalize("NFKC", topic), text))
+        chunks.append((unicodedata.normalize("NFKC", title), unicodedata.normalize("NFKC", topic).strip(" -·&*#"), text))
 
 for page in doc:
     for b in page.get_text("dict")["blocks"]:
@@ -38,6 +38,12 @@ for i, (title, topic, text) in enumerate(chunks):
     for n, p in enumerate(parts):
         ids.append(f"bagu-{i}-{n}")
         docs.append(f"{title}\n{p}")
-        metas.append({"source": f"{topic}·{title}"})
+        metas.append({
+            "doc_id": "bagu-pdf",
+            "topic": topic,
+            "title": title,
+            "chunk_index": n,
+            "embedding_model": "bge-small-zh-v1.5",
+        })
 ingest(ids, docs, metas, collection="bagu")
 print("入库", len(ids), "块")
